@@ -1,0 +1,251 @@
+# AdversarialShield Configuration
+
+# Dataset Configuration
+dataset:
+  name: "EMBER"
+  version: "2018_v2"
+  subset_size: 100000  # Start with 100k samples
+  train_ratio: 0.7
+  val_ratio: 0.15
+  test_ratio: 0.15
+  random_seed: 42
+  data_dir: "data/"
+  
+# Feature Engineering
+features:
+  total_features: 2381  # EMBER feature count
+  threat_model:
+    # Attackable features (M): features an attacker can cheaply increase
+    attackable_groups:
+      - "imports"
+      - "strings"
+      - "sections"
+      - "byte_histogram"
+      - "entropy_histogram"
+    # Hard-to-change features (F): tied to malware behavior
+    protected_groups:
+      - "datadirectories"
+      - "header"
+      - "exports"
+  save_dir: "features/"
+
+# Model Zoo Configuration
+models:
+  logistic_regression:
+    enabled: true
+    params:
+      penalty: "l2"
+      C: 1.0
+      max_iter: 1000
+      random_state: 42
+  
+  random_forest:
+    enabled: true
+    params:
+      n_estimators: 100
+      max_depth: 20
+      min_samples_split: 5
+      random_state: 42
+      n_jobs: -1
+  
+  xgboost:
+    enabled: true
+    params:
+      n_estimators: 100
+      max_depth: 6
+      learning_rate: 0.1
+      random_state: 42
+      tree_method: "hist"
+  
+  monotonic_xgboost:
+    enabled: true
+    params:
+      n_estimators: 100
+      max_depth: 6
+      learning_rate: 0.1
+      random_state: 42
+      tree_method: "hist"
+      # Monotone constraints will be set programmatically
+  
+  mlp:
+    enabled: true
+    params:
+      hidden_dims: [512, 256, 128]
+      dropout: 0.3
+      learning_rate: 0.001
+      batch_size: 256
+      epochs: 50
+      early_stopping_patience: 10
+  
+  adversarial_mlp:
+    enabled: true
+    params:
+      hidden_dims: [512, 256, 128]
+      dropout: 0.3
+      learning_rate: 0.001
+      batch_size: 256
+      epochs: 50
+      adversarial_ratio: 0.5  # 50% adversarial examples in training
+  
+  shieldnet:
+    enabled: true
+    params:
+      monotonic_hidden_dims: [256, 128]  # For attackable features
+      free_hidden_dims: [256, 128]       # For protected features
+      fusion_hidden_dims: [128, 64]      # After fusion
+      dropout: 0.3
+      learning_rate: 0.001
+      batch_size: 256
+      epochs: 50
+      epsilon: 0.1  # Relaxation budget for negative weights
+      adversarial_ratio: 0.5
+
+# Attack Configuration
+attacks:
+  fgsm:
+    enabled: true
+    epsilons: [0.01, 0.05, 0.1, 0.2, 0.3]
+    targeted: false
+  
+  pgd:
+    enabled: true
+    epsilons: [0.01, 0.05, 0.1, 0.2, 0.3]
+    alpha: 0.01  # Step size
+    num_steps: 20
+    targeted: false
+  
+  constrained_add_only:
+    enabled: true
+    budgets: [5, 10, 20, 50, 100]  # Number of features to perturb
+    max_increase: 1.0  # Maximum increase per feature
+  
+  malgan:
+    enabled: true
+    generator_hidden_dims: [256, 256]
+    discriminator_hidden_dims: [256, 256]
+    latent_dim: 100
+    epochs: 100
+    batch_size: 256
+    learning_rate: 0.0002
+
+# Defense Configuration
+defenses:
+  adversarial_training:
+    attack_methods: ["fgsm", "pgd"]
+    epsilon: 0.1
+    adversarial_ratio: 0.5
+  
+  input_sanitization:
+    method: "clip"  # "clip" or "squeeze"
+    clip_min: 0.0
+    clip_max: 1.0
+    squeeze_threshold: 0.01
+  
+  monotonic_constraints:
+    # Applied to XGBoost, constraints set programmatically
+
+# Arena Configuration
+arena:
+  num_rounds: 5
+  red_team:
+    attack_sequence: ["fgsm", "pgd", "constrained_add_only"]
+    attack_strength: "adaptive"  # Increases each round
+  blue_team:
+    defense_strategy: "adversarial_training"
+    retrain_each_round: true
+
+# Robustness Gate Configuration
+gate:
+  requirements:
+    R1_clean_performance:
+      metric: "accuracy"
+      threshold: 0.90  # Minimum 90% accuracy on clean data
+      weight: 1.0
+    
+    R1_clean_auc:
+      metric: "roc_auc"
+      threshold: 0.92
+      weight: 1.0
+    
+    R2_fgsm_resistance:
+      metric: "adversarial_detection_rate"
+      attack: "fgsm"
+      epsilon: 0.1
+      threshold: 0.70
+      weight: 1.5
+    
+    R2_pgd_resistance:
+      metric: "adversarial_detection_rate"
+      attack: "pgd"
+      epsilon: 0.1
+      threshold: 0.65
+      weight: 1.5
+    
+    R2_constrained_resistance:
+      metric: "adversarial_detection_rate"
+      attack: "constrained_add_only"
+      budget: 20
+      threshold: 0.75
+      weight: 2.0  # Most realistic attack
+    
+    R3_arena_survival:
+      metric: "detection_rate_final_round"
+      threshold: 0.60
+      weight: 2.0
+    
+    R4_false_positive_rate:
+      metric: "fpr"
+      threshold: 0.05  # Maximum 5% FPR
+      weight: 1.5
+    
+    R5_transfer_resistance:
+      metric: "worst_case_transfer_detection"
+      threshold: 0.60
+      weight: 1.5
+  
+  deployment_policy:
+    min_requirements_passed: 7  # Out of 8 requirements
+    critical_requirements: ["R2_constrained_resistance", "R3_arena_survival"]
+
+# Analysis Configuration
+analysis:
+  shap:
+    num_samples: 1000
+    background_samples: 100
+  
+  transfer_matrix:
+    models: ["lr", "rf", "xgb", "mlp", "adv_mlp", "mono_xgb", "shieldnet"]
+    attacks: ["fgsm", "pgd", "constrained_add_only"]
+  
+  epsilon_sweep:
+    values: [0.0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5]
+
+# Dashboard Configuration
+dashboard:
+  title: "AdversarialShield: Robustness Dashboard"
+  port: 8501
+  theme: "dark"
+  pages:
+    - "Model Comparison"
+    - "Attack Lab"
+    - "Transfer Heatmap"
+    - "Arena Rounds"
+    - "Trade-off Dial"
+    - "SHAP Vulnerability"
+    - "Robustness Gate"
+    - "Export Report"
+
+# Logging Configuration
+logging:
+  level: "INFO"
+  format: "{time:YYYY-MM-DD HH:mm:ss} | {level: <8} | {name}:{function}:{line} - {message}"
+  file: "logs/adversarialshield.log"
+  rotation: "10 MB"
+
+# Paths
+paths:
+  models: "models/"
+  results: "reports/"
+  figures: "reports/figures/"
+  checkpoints: "models/checkpoints/"
+  logs: "logs/"

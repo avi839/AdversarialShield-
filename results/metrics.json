@@ -1,0 +1,82 @@
+{
+  "logreg": {
+    "accuracy": 0.96393,
+    "roc_auc": 0.97888,
+    "robustness": 0.0,
+    "t1_transfer": 0.88813,
+    "t1_worst": 0.77137,
+    "t1_whitebox": 0.77137
+  },
+  "random_forest": {
+    "accuracy": 0.9794,
+    "roc_auc": 0.9803,
+    "robustness": 0.98,
+    "t1_transfer": 0.9794,
+    "t1_worst": 0.9794,
+    "t1_whitebox": null
+  },
+  "xgboost": {
+    "accuracy": 0.97913,
+    "roc_auc": 0.98006,
+    "robustness": 0.16583,
+    "t1_transfer": 0.94223,
+    "t1_worst": 0.94223,
+    "t1_whitebox": null
+  },
+  "lightgbm": {
+    "accuracy": 0.97927,
+    "roc_auc": 0.97941,
+    "robustness": 0.01,
+    "t1_transfer": 0.97883,
+    "t1_worst": 0.97883,
+    "t1_whitebox": null
+  },
+  "mono_xgboost": {
+    "accuracy": 0.97887,
+    "roc_auc": 0.97953,
+    "robustness": 0.97917,
+    "t1_transfer": 0.88763,
+    "t1_worst": 0.88763,
+    "t1_whitebox": null
+  },
+  "mlp": {
+    "accuracy": 0.9769,
+    "roc_auc": 0.97916,
+    "robustness": 0.115,
+    "t1_transfer": 0.94083,
+    "t1_worst": 0.9157,
+    "t1_whitebox": 0.9168
+  },
+  "adv_mlp": {
+    "accuracy": 0.97933,
+    "roc_auc": 0.97972,
+    "robustness": 0.44167,
+    "t1_transfer": 0.9778,
+    "t1_worst": 0.9696,
+    "t1_whitebox": 0.9696
+  },
+  "shieldnet": {
+    "accuracy": 0.97883,
+    "roc_auc": 0.97942,
+    "robustness": 0.97917,
+    "t1_transfer": 0.97353,
+    "t1_worst": 0.97257,
+    "t1_whitebox": 0.97727
+  },
+  "shieldnet_noat": {
+    "accuracy": 0.97823,
+    "roc_auc": 0.97841,
+    "robustness": 0.9775,
+    "t1_transfer": 0.9621,
+    "t1_worst": 0.9592,
+    "t1_whitebox": 0.97357
+  },
+  "shieldnet_relaxed": {
+    "accuracy": 0.97937,
+    "roc_auc": 0.97876,
+    "robustness": 0.97917,
+    "t1_transfer": 0.97903,
+    "t1_worst": 0.9778,
+    "t1_whitebox": 0.9778
+  }
+}
