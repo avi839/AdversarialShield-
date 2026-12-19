@@ -19,12 +19,18 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+lerna-debug.log*
+jspm_packages/
 
 # Build outputs
 frontend/dist/
 frontend/.vite/
 .next/
 out/
+.nuxt
+.output
+.turbo
+.nx/
 
 # IDE
 .vscode/
@@ -32,6 +38,7 @@ out/
 *.swp
 *.swo
 *~
+.vscode-test
 
 # OS
 .DS_Store
@@ -42,6 +49,8 @@ desktop.ini
 .env
 .env.local
 .env.*.local
+.env.*
+!.env.example
 
 # Data files (large binary data)
 data/ember2018_raw/*.tar.bz2
@@ -49,6 +58,7 @@ data/ember2018_raw/*.tar
 data/ember2018/*.npz
 
 # Logs
+logs/
 *.log
 results/*.log
 
@@ -56,3 +66,58 @@ results/*.log
 *.tmp
 *.temp
 .cache/
+.parcel-cache
+
+# Testing
+coverage/
+*.lcov
+.nyc_output
+
+# Build
+lib-cov/
+build/Release
+
+# Optional caches
+.npm
+.eslintcache
+.stylelintcache
+*.tsbuildinfo
+
+# Misc
+*.pid
+*.seed
+*.pid.lock
+.node_repl_history
+*.tgz
+.yarn-integrity
+pids/
+.lock-wscript
+.grunt
+bower_components/
+web_modules/
+.serverless/
+.fusebox/
+.dynamodb/
+.firebase/
+.tern-port
+.pnpm-store
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+.astro/
+.docusaurus/
+.vuepress/dist
+.temp
+.svelte-kit/
+**/.vitepress/dist
+**/.vitepress/cache
+.nitro/
+
+# Reports
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
